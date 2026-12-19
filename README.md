@@ -23,7 +23,7 @@ The system integrates visual and audio monitoring into a unified platform, provi
 - Instructor and student speaker labeling.
 - Offensive and non-offensive speech classification.
 - Lecture topic relevance analysis.
-- Context-aware speech analysis using GPT-4o-mini through OpenRouter.
+- Context-aware speech analysis using GPT-4o-mini through Google Gemini.
 
 ### Lecture AI Assistant
 - Natural language questions about completed classroom sessions.
@@ -50,8 +50,8 @@ The system integrates visual and audio monitoring into a unified platform, provi
 | Object Tracking | ByteTrack |
 | Computer Vision | OpenCV |
 | Speech Recognition | OpenAI Whisper |
-| Generative AI | GPT-4o-mini |
-| LLM Integration | OpenRouter API |
+| Generative AI | Gemini-3.5-flash-lite |
+| LLM Integration | Google Gemini API |
 | Backend | FastAPI, Uvicorn |
 | Frontend | React, Vite |
 | Styling | CSS |
@@ -115,7 +115,7 @@ AI_Based_Classroom-Monitoring/
 - Node.js and npm
 - Git
 - Webcam and microphone
-- OpenRouter API key
+- Google Gemini API key
 - Compatible YOLO26 model weights
 
 ### 1. Clone the Repository
@@ -147,10 +147,10 @@ Model weights are excluded from version control.
 
 ### 4. Configure the API Key
 
-Set your OpenRouter API key in the backend terminal:
+Set your Google Gemini API key in the backend terminal:
 
 ```cmd
-set OPENROUTER_API_KEY=YOUR_API_KEY
+set Google Gemini_API_KEY=YOUR_API_KEY
 ```
 
 Never commit API credentials to GitHub.
@@ -195,7 +195,7 @@ API credentials are managed through environment variables.
 Classroom recordings, reports, and model weights are excluded from Git.
 Completed session reports are subject to a seven-day retention policy.
 Classroom monitoring should only be conducted with appropriate consent and institutional authorization.
-Speech analysis through OpenRouter requires transmitting relevant text to an external AI service.
+Speech analysis through Google Gemini requires transmitting relevant text to an external AI service.
 Automated behavior classifications are indicators and should not be treated as definitive assessments of students or instructors.
 
 ## Future Enhancements

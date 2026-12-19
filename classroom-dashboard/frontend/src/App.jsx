@@ -392,8 +392,8 @@ function App() {
           <section className="analytics-card"><div className="analytics-card-heading"><h2>Visual Event Timeline</h2><span>{visual.length} events</span></div>
             <div className="analytics-scroll-list">{visual.length ? visual.map((event, index) => <div className="analytics-timeline-item" key={index}><span>{event.Timestamp || "—"}</span><div><strong>{event.Event || "Event"}</strong><p>Student {event.Student_ID ?? "?"} · {event.Description || "No details"}</p></div></div>) : <p className="analytics-muted">No abnormal visual events recorded.</p>}</div>
           </section>
-          <section className="analytics-card lecture-chat"><div className="analytics-card-heading"><h2>Lecture AI · Classroom Assistant</h2><span>OpenRouter</span></div>
-            <label className="lecture-consent"><input type="checkbox" checked={aiConsent} onChange={e=>setAiConsent(e.target.checked)} disabled={aiBusy}/> I have permission to send session text to OpenRouter.</label>
+          <section className="analytics-card lecture-chat"><div className="analytics-card-heading"><h2>Lecture AI · Classroom Assistant</h2><span>Google Gemini</span></div>
+            <label className="lecture-consent"><input type="checkbox" checked={aiConsent} onChange={e=>setAiConsent(e.target.checked)} disabled={aiBusy}/> I have permission to send session text to Google Gemini.</label>
             <div className="analytics-ai-answer lecture-messages" role="log" aria-live="polite">
               {!chat.length && <p>Ask about classroom events, student questions or lecture content.</p>}
               {chat.map((turn,i)=><div key={i} className={`lecture-bubble ${turn.role}`}><strong>{turn.role==='user'?'You':'Lecture AI'}</strong><div>{turn.content}</div></div>)}
