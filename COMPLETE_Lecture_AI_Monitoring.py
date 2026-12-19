@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import string
 
 from datetime import datetime
-from openai import OpenAI
+from google import genai
 
 from rich.console import Console
 from rich.table import Table
@@ -29,18 +29,12 @@ model = whisper.load_model("base")
 
 
 # ============================================================
-# OPENROUTER SETUP
+# GEMINI SETUP
 # ============================================================
 
-# Paste your OpenRouter API key below.
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ["OPENROUTER_API_KEY"]
-)
+# Read credentials only from the environment.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
-# Keep the model in ONE variable so the same valid model is used
-# everywhere in the program.
-OPENROUTER_MODEL = "openai/gpt-4o-mini"
 
 
 # ============================================================
@@ -111,47 +105,27 @@ def audio_callback(indata, frames, time_info, status):
 
 
 # ============================================================
-# OPENROUTER HELPER
+# GEMINI HELPER
 # ============================================================
 
-def call_openrouter(prompt, retries=3):
+def call_gemini(prompt, retries=3):
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("Set GEMINI_API_KEY in the backend terminal.")
+    try:
+        client = genai.Client(api_key=key)
+        response = client.models.generate_content(model=GEMINI_MODEL, contents=prompt)
+        text = (response.text or "").strip()
+        if not text:
+            raise RuntimeError("Empty or blocked Gemini response.")
+        return text
+    except Exception as exc:
+        if getattr(exc, "code", None) == 429:
+            raise RuntimeError("Gemini quota reached. Try again when quota resets.") from None
+        raise RuntimeError("Gemini request failed. Check key, model and internet.") from None
 
-    wait_time = 5
-
-    for attempt in range(retries):
-
-        try:
-
-            response = client.chat.completions.create(
-                model=OPENROUTER_MODEL,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
-            )
-
-            return response.choices[0].message.content.strip()
-
-        except Exception as e:
-
-            if "429" in str(e) and attempt < retries - 1:
-
-                console.print(
-                    f"[bold red]Rate limit hit. "
-                    f"Waiting {wait_time}s...[/bold red]"
-                )
-
-                time.sleep(wait_time)
-
-                wait_time *= 2
-
-            else:
-
-                raise e
-
-    raise RuntimeError("FAILED: API exhausted.")
+# Compatibility alias for existing integrations.
+call_openrouter = call_gemini
 
 
 # ============================================================
@@ -484,7 +458,7 @@ Do NOT add any text before or after this line.
 
     try:
 
-        analysis = call_openrouter(prompt)
+        analysis = call_gemini(prompt)
 
     except Exception as e:
 
@@ -1078,7 +1052,7 @@ Adaptability: number
 
     try:
 
-        analysis_text = call_openrouter(prompt)
+        analysis_text = call_gemini(prompt)
 
         console.print(
             "\n[bold cyan]AI Teaching Analysis:[/bold cyan]\n"
@@ -1900,7 +1874,7 @@ when a useful summary or partial explanation can be given.
 
     try:
 
-        answer = call_openrouter(
+        answer = call_gemini(
             prompt
         )
 

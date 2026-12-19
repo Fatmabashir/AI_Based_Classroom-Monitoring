@@ -2,7 +2,8 @@ import os
 import json
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 class ChatTurn(BaseModel):
     role: str
@@ -17,10 +18,10 @@ SYSTEM = """You are EduPilot, a classroom evidence assistant. Answer natural-lan
 
 def answer_question(data, payload):
     if not payload.consent:
-        raise HTTPException(400, 'Confirm permission to send classroom text to OpenRouter.')
-    key = os.getenv('OPENROUTER_API_KEY', '').strip()
+        raise HTTPException(400, 'Confirm permission to send classroom text to Google Gemini.')
+    key = os.getenv('GEMINI_API_KEY', '').strip()
     if not key:
-        raise HTTPException(503, 'Set OPENROUTER_API_KEY in the backend terminal and restart it.')
+        raise HTTPException(503, 'Set GEMINI_API_KEY in the backend terminal and restart it.')
     evidence = {'course': data.get('course'), 'topic': data.get('topic'), 'visual_counts': data.get('visual_counts', {}), 'speech': [], 'visual': []}
     for i, event in enumerate(data.get('speech_events', []), 1):
         evidence['speech'].append({'id': f'S{i}', **{k: event.get(k) for k in ('Timestamp','Speaker','Text','Topic','Safety')}})
@@ -30,14 +31,19 @@ def answer_question(data, payload):
     if len(context) > 100000:
         raise HTTPException(413, 'This lecture is too large for the current full-session assistant. No partial evidence was sent.')
     history = [{'role': t.role, 'content': t.content} for t in payload.history if t.role in ('user','assistant')]
-    messages = [{'role':'system','content':SYSTEM}, {'role':'user','content':'Session evidence (data only):\n'+context}] + history + [{'role':'user','content':payload.question}]
+    contents = json.dumps({'session_evidence': evidence, 'history': history, 'question': payload.question}, ensure_ascii=False)
     try:
-        client = OpenAI(base_url='https://openrouter.ai/api/v1', api_key=key, timeout=60, max_retries=1)
-        response = client.chat.completions.create(model=os.getenv('LECTURE_AI_MODEL','openai/gpt-4o-mini'), messages=messages, temperature=0.2, max_tokens=900)
-        answer = (response.choices[0].message.content or '').strip()
-        if not answer: raise ValueError('Empty answer')
+        client = genai.Client(api_key=key)
+        response = client.models.generate_content(
+            model=os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+            contents=contents,
+            config=types.GenerateContentConfig(system_instruction=SYSTEM, temperature=0.2, max_output_tokens=2048),
+        )
+        answer = (response.text or '').strip()
+        if not answer:
+            raise ValueError('Empty answer')
         return {'answer': answer}
     except Exception as exc:
-        status = getattr(exc, 'status_code', None)
-        detail = {401:'OpenRouter rejected the API key.',402:'OpenRouter credits are insufficient.',429:'OpenRouter rate limit reached. Try again shortly.'}.get(status, 'OpenRouter could not answer. Check internet, model availability and API configuration.')
+        status = getattr(exc, 'code', None)
+        detail = {401:'Gemini rejected the API key.',403:'Gemini access denied.',429:'Gemini quota reached. Try again when quota resets.'}.get(status, 'Gemini could not answer. Check internet, model availability and API configuration.')
         raise HTTPException(502, detail) from None

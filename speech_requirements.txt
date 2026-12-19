@@ -98,3 +98,4 @@ uritemplate==4.2.0
 urllib3==2.6.3
 webrtcvad-wheels==2.0.14
 websockets==16.0
+google-genai
