@@ -1,0 +1,47 @@
+# Python environments
+vision-env/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Frontend dependencies
+node_modules/
+dist/
+.vite/
+
+# API credentials
+.env
+.env.*
+!.env.example
+
+# Private classroom data
+recordings/
+reports/
+lecture_log.csv
+*.wav
+*.mp3
+*.mp4
+*.avi
+
+# Model weights
+*.pt
+whisper_en/
+
+# Temporary files
+tmpdir/
+.vscode/
+
+# Backup files
+*_backup.py
+*_backup.txt
+# Previous experimental scripts
+/Lecture.py
+/leave.py
+/main.py
+/master.py
+/phone.py
+/pose.py
+/sleep.py
+/stand.py
+/yolo
